@@ -19,7 +19,7 @@
       --text: #2c2b29;
       --muted: #6a6761;
       --accent: #a07a2a;
-      --board-size: min(calc(100vw - 96px), 44vh, 340px);
+      --board-size: min(calc(100vw - 110px), 42vh, 320px);
       --frame-side: 24px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -299,8 +299,8 @@
       pointer-events: none;
       transform: translateY(-1px);
     }
-    .piece.white { color: #f8f5ee; text-shadow: 0 0 2px #222, 0 1px 2px rgba(0,0,0,0.7); }
-    .piece.black { color: #2a2a2a; text-shadow: 0 0 1px #00000055; }
+    .piece.white { color: #f5f1e8; text-shadow: -1px -1px 0 #3a3a3a, 1px -1px 0 #3a3a3a, -1px 1px 0 #3a3a3a, 1px 1px 0 #3a3a3a, 0 2px 3px rgba(0,0,0,0.35); }
+    .piece.black { color: #2b2b2b; text-shadow: 0 1px 1px rgba(255,255,255,0.2), 0 2px 2px rgba(0,0,0,0.25); }
     .coord {
       position: absolute;
       font-size: 10px;
@@ -2151,6 +2151,7 @@
   </script>
 </body>
 </html>
+
 
 
 
