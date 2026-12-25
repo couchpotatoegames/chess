@@ -1,0 +1,10 @@
+{
+  "id": "chess",
+  "name": "Schach",
+  "version": "0.1.0",
+  "type": "web-static",
+  "entry": "index.html",
+  "description": "Schach für 1 oder 2 Spieler. Lokal auf einem Gerät oder per Zugansage auf zwei Geräten spielbar, mit Schachcomputer.",
+  "update_url": "https://github.com/couchpotatoegames/chess/releases/latest/download/chess-app.zip",
+  "icon": "icon.svg"
+}
