@@ -1,7 +1,7 @@
 {
   "id": "chess",
   "name": "Schach",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "type": "web-static",
   "entry": "index.html",
   "description": "Schach für 1 oder 2 Spieler. Lokal, gegen Computer oder per Spieltisch-Sync auf dem Host.",
