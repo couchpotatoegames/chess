@@ -19,7 +19,7 @@
       --text: #2c2b29;
       --muted: #6a6761;
       --accent: #a07a2a;
-      --board-size: min(calc(100vw - 110px), 42vh, 320px);
+      --board-size: min(calc(100vw - 180px), 34vh, 240px);
       --frame-side: 24px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -216,15 +216,16 @@
       align-items: center;
       gap: 6px;
     }
-    .board-frame {
+        .board-frame {
       display: grid;
-      grid-template-columns: 24px min(72vw, 72vh, 560px) 24px;
-      grid-template-rows: 24px min(72vw, 72vh, 560px) 24px;
+      grid-template-columns: var(--frame-side) 1fr var(--frame-side);
+      grid-template-rows: var(--frame-side) auto var(--frame-side);
       background: #3a3835;
       border-radius: 6px;
       box-shadow: 0 8px 24px rgba(0,0,0,0.25);
       overflow: hidden;
       user-select: none;
+      width: 100%;
     }
     .frame-corner { background: #3a3835; }
     .frame-files {
@@ -248,9 +249,10 @@
       font-size: 12px;
       font-weight: 700;
     }
-    .board {
-      width: min(72vw, 72vh, 560px);
-      height: min(72vw, 72vh, 560px);
+        .board {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      height: auto;
       display: grid;
       grid-template-columns: repeat(8, 1fr);
       grid-template-rows: repeat(8, 1fr);
@@ -471,15 +473,16 @@
       .captured.left { order: 2; }
       .captured.right { order: 3; }
       .board-wrap { order: 1; width: 100%; }
-      .board-frame {
-        grid-template-columns: 22px min(92vw, 62vh, 560px) 22px;
-        grid-template-rows: 22px min(92vw, 62vh, 560px) 22px;
-      }
-      .board {
-        width: min(92vw, 62vh, 560px);
-        height: min(92vw, 62vh, 560px);
-      }
-      .cap-pieces { min-height: 40px; }
+          .board-frame {
+      display: grid;
+      grid-template-columns: var(--frame-side) 1fr var(--frame-side);
+      grid-template-rows: var(--frame-side) auto var(--frame-side);
+      background: #3a3835;
+      border-radius: 6px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      overflow: hidden;
+      user-select: none;
+      width: 100%;
     }
     @media (max-width: 480px) {
       h1 { font-size: 24px; }
@@ -2151,6 +2154,11 @@
   </script>
 </body>
 </html>
+
+
+
+
+
 
 
 
