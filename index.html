@@ -2006,11 +2006,31 @@
       if (aiThinking || pendingPromotion) return;
       if (history.length === 0) return;
 
+      // Only the player who just moved may undo their last move.
+      // Once the other player has moved, that move can no longer be undone.
+      const lastMover = (state.turn === 'w') ? 'b' : 'w';
+
+      if (isTableMode()) {
+        // Only undo your own last move on your device.
+        if (lastMover !== playerColor) return;
+      }
+
       let steps = 1;
       if (mode === "1p" && !isTableMode()) {
-        // undo player+AI pair when possible
-        if (history.length >= 2) steps = 2;
-        else steps = 1;
+        // In single player, undo the human's move (+ AI reply if it already happened).
+        // Only allow when it's the human's turn (AI has already replied) or when no AI reply exists.
+        if (lastMover !== playerColor) {
+          // Last move was by AI/human mismatch; only allow undoing own move.
+          // If AI just moved, undo AI move + human move to get back to human.
+          if (lastMover !== playerColor && history.length >= 2) {
+            steps = 2;
+          } else {
+            return;
+          }
+        }
+      } else {
+        // 2 players (local or table): undo exactly the last ply.
+        steps = 1;
       }
 
       let snap = null;
@@ -2020,17 +2040,17 @@
       if (!snap) return;
       restoreSnapshot(snap);
 
+      // Only the immediately last move is undoable.
+      history = [];
+
       if (isTableMode()) {
-        // publish restored state as a new move
+        // Publish restored state as a new move so both devices sync.
         lastSeenMoveNo = (typeof lastSeenMoveNo === "number" ? lastSeenMoveNo : 0) + 1;
         gameId = snap.gameId || gameId;
         postState();
       }
 
-      // If in 1p mode and it's now AI's turn, let AI move
-      if (!gameOver && mode === "1p" && state.turn !== playerColor) {
-        scheduleAiMove();
-      }
+      // In 1p mode, after undo it's the human's turn; do not auto-trigger AI.
     }
 
     // --- Game end + fireworks ---
@@ -2180,6 +2200,7 @@
   </script>
 </body>
 </html>
+
 
 
 
