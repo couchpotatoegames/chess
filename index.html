@@ -41,6 +41,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      min-width: 0;
     }
     /* hide platform-injected home button if present; app has its own */
     #cpgm-home-btn { display: none !important; }
@@ -176,7 +177,7 @@
     }
     .captured.left { order: 2; }
     .captured.right { order: 3; }
-    .board-wrap { order: 1; width: 100%; }
+    .board-wrap { order: 1; width: 100%; min-width: 0; }
     .cap-label {
       font-size: 12px;
       color: var(--muted);
@@ -215,10 +216,12 @@
       flex-direction: column;
       align-items: center;
       gap: 6px;
+      width: 100%;
+      min-width: 0;
     }
         .board-frame {
       display: grid;
-      grid-template-columns: var(--frame-side) 1fr var(--frame-side);
+      grid-template-columns: var(--frame-side) minmax(0, 1fr) var(--frame-side);
       grid-template-rows: var(--frame-side) auto var(--frame-side);
       background: #3a3835;
       border-radius: 6px;
@@ -226,11 +229,14 @@
       overflow: hidden;
       user-select: none;
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
     }
     .frame-corner { background: #3a3835; }
     .frame-files {
       display: grid;
-      grid-template-columns: repeat(8, 1fr);
+      grid-template-columns: repeat(8, minmax(0, 1fr));
       align-items: center;
       justify-items: center;
       background: #3a3835;
@@ -238,24 +244,28 @@
       font-size: 12px;
       font-weight: 700;
       letter-spacing: 0.5px;
+      min-width: 0;
     }
     .frame-ranks {
       display: grid;
-      grid-template-rows: repeat(8, 1fr);
+      grid-template-rows: repeat(8, minmax(0, 1fr));
       align-items: center;
       justify-items: center;
       background: #3a3835;
       color: #e8e2d8;
       font-size: 12px;
       font-weight: 700;
+      min-width: 0;
+      min-height: 0;
     }
         .board {
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       aspect-ratio: 1 / 1;
-      height: auto;
       display: grid;
-      grid-template-columns: repeat(8, 1fr);
-      grid-template-rows: repeat(8, 1fr);
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      grid-template-rows: repeat(8, minmax(0, 1fr));
       border: 0;
       border-radius: 0;
       box-shadow: none;
@@ -269,6 +279,9 @@
       justify-content: center;
       position: relative;
       cursor: pointer;
+      min-width: 0;
+      min-height: 0;
+      overflow: visible;
     }
     .sq.light { background: var(--light); }
     .sq.dark { background: var(--dark); }
@@ -295,14 +308,16 @@
       pointer-events: none;
     }
     .piece {
-      font-size: min(8.2vw, 8.2vh, 58px);
+      font-size: clamp(18px, calc((100vw - 120px) / 10), 44px);
       line-height: 1;
       filter: drop-shadow(0 2px 2px rgba(0,0,0,0.35));
       pointer-events: none;
       transform: translateY(-1px);
+      max-width: 100%;
+      max-height: 100%;
     }
-    .piece.white { color: #f5f1e8; text-shadow: -1px -1px 0 #3a3a3a, 1px -1px 0 #3a3a3a, -1px 1px 0 #3a3a3a, 1px 1px 0 #3a3a3a, 0 2px 3px rgba(0,0,0,0.35); }
-    .piece.black { color: #2b2b2b; text-shadow: 0 1px 1px rgba(255,255,255,0.2), 0 2px 2px rgba(0,0,0,0.25); }
+    .piece.white { color: #f7f3ea; -webkit-text-stroke: 1px #3a3632; text-shadow: 0 1px 2px rgba(0,0,0,0.35); paint-order: stroke fill; }
+    .piece.black { color: #2f2d2a; -webkit-text-stroke: 0.5px #1a1918; text-shadow: 0 1px 2px rgba(0,0,0,0.2); paint-order: stroke fill; }
     .coord {
       position: absolute;
       font-size: 10px;
@@ -472,10 +487,10 @@
       }
       .captured.left { order: 2; }
       .captured.right { order: 3; }
-      .board-wrap { order: 1; width: 100%; }
+      .board-wrap { order: 1; width: 100%; min-width: 0; }
           .board-frame {
       display: grid;
-      grid-template-columns: var(--frame-side) 1fr var(--frame-side);
+      grid-template-columns: var(--frame-side) minmax(0, 1fr) var(--frame-side);
       grid-template-rows: var(--frame-side) auto var(--frame-side);
       background: #3a3835;
       border-radius: 6px;
@@ -483,6 +498,9 @@
       overflow: hidden;
       user-select: none;
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
     }
     @media (max-width: 480px) {
       h1 { font-size: 24px; }
@@ -2154,6 +2172,11 @@
   </script>
 </body>
 </html>
+
+
+
+
+
 
 
 
