@@ -19,6 +19,8 @@
       --text: #2c2b29;
       --muted: #6a6761;
       --accent: #a07a2a;
+      --board-size: min(62vw, 56vh, 460px);
+      --frame-side: 24px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body { margin: 0; height: 100%; }
@@ -34,8 +36,8 @@
       overflow-x: hidden;
     }
     .app {
-      width: 100%;
-      max-width: 980px;
+      width: min(100%, calc(var(--board-size) + (var(--frame-side) * 2)));
+      max-width: 100%;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -151,21 +153,27 @@
 
     .game-area {
       display: flex;
+      flex-wrap: wrap;
       align-items: stretch;
       justify-content: center;
       gap: 10px;
       width: 100%;
     }
     .captured {
-      width: 90px;
-      min-width: 70px;
+      width: calc(50% - 5px);
+      min-width: 0;
       background: rgba(255,255,255,0.55); border: 1px solid #d8d2c8;
       border-radius: 10px;
-      padding: 10px 8px;
+      padding: 8px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
+      order: 2;
+      min-height: 72px;
     }
+    .captured.left { order: 2; }
+    .captured.right { order: 3; }
+    .board-wrap { order: 1; width: 100%; }
     .cap-label {
       font-size: 12px;
       color: var(--muted);
@@ -2063,6 +2071,9 @@
   </script>
 </body>
 </html>
+
+
+
 
 
 
