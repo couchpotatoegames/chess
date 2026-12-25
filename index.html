@@ -552,10 +552,6 @@
         <div class="cap-score" id="capRightScore"></div>
       </div>
     </div>
-
-    <div class="note" id="noteText">
-      Zwei Geräte: Auf beiden Geräten „2 Spieler“ wählen, Farbe/Ansicht nach Absprache drehen und Züge gegenseitig ansagen.
-    </div>
   </div>
 
   <div class="modal" id="promoModal" aria-hidden="true">
@@ -1603,16 +1599,16 @@
       if (mode === "1p") {
         const col = playerColor === "w" ? "Weiß" : "Schwarz";
         metaEl.textContent = "Modus: 1 Spieler (Computer) · Du: " + col;
-        noteText.textContent = "Einzelspieler: Die Farbe unten ist deine Farbe. Mit dem Pfeil-Button wechselst du Farbe/Ansicht (startet ein neues Spiel).";
+        if (noteText) noteText.textContent = "";
       } else if (isTableMode()) {
         const col = playerColor === "w" ? "Weiß" : "Schwarz";
         const tableLabel = tableId === "table-1" ? "Spieltisch 1" : tableId === "table-2" ? "Spieltisch 2" : "Spieltisch 3";
         const sync = syncError ? (" · " + syncError) : " · Sync aktiv";
         metaEl.textContent = "Modus: 2 Spieler (" + tableLabel + ") · Du: " + col + sync;
-        noteText.textContent = "Spieltisch: Beide Geräte wählen denselben Tisch. Ein Gerät startet „Neues Spiel“. Die Farbe unten ist deine Farbe; Pfeil-Button wechselt sie.";
+        if (noteText) noteText.textContent = "";
       } else {
         metaEl.textContent = "Modus: 2 Spieler (lokal, dieses Gerät)";
-        noteText.textContent = "Zwei Geräte ohne Sync: „2 Spieler“ wählen, Ansicht per Pfeil-Button drehen und Züge gegenseitig ansagen. Für echten Sync Spieltisch wählen.";
+        if (noteText) noteText.textContent = "";
       }
     }
     function onSquareClick(e) {
@@ -2067,6 +2063,8 @@
   </script>
 </body>
 </html>
+
+
 
 
 
