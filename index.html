@@ -1778,6 +1778,8 @@
     }
 
     function executeMove(move) {
+      history.push(snapshotState());
+      if (history.length > 200) history.shift();
       const movingPiece = state.board[move.fromR][move.fromC];
       const info = applyMove(state, move);
 
@@ -2200,6 +2202,7 @@
   </script>
 </body>
 </html>
+
 
 
 
