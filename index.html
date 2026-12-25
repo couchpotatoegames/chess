@@ -19,7 +19,7 @@
       --text: #2c2b29;
       --muted: #6a6761;
       --accent: #a07a2a;
-      --board-size: min(calc(100vw - 80px), 50vh, 400px);
+      --board-size: min(calc(100vw - 96px), 44vh, 340px);
       --frame-side: 24px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -144,13 +144,14 @@
       border-radius: 10px;
       min-height: 48px;
     }
-    .status { font-size: 17px; font-weight: 600; }
+    .status { font-size: 15px; font-weight: 600; }
+    .status-left { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
     .status .check { color: #b06a00; }
     .status .mate { color: #c0392b; }
     .status .gardez { color: #a06a00; }
     .status .draw { color: #3a6ea5; }
     .meta { color: var(--muted); font-size: 13px; }
-    .statusbar-right { display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:flex-end; }
+
     .undo-btn { padding: 6px 10px; font-size: 13px; white-space: nowrap; }
 
     .game-area {
@@ -529,11 +530,11 @@
     </header>
 
     <div class="statusbar">
-      <div class="status" id="statusText">Weiß ist am Zug.</div>
-      <div class="statusbar-right">
-        <div class="meta" id="metaText">Modus: 2 Spieler (lokal)</div>
+      <div class="status-left">
+        <div class="status" id="statusText">Weiß ist am Zug.</div>
         <button id="undoBtn" class="undo-btn" type="button" title="Letzten Zug zurücknehmen">↶ Zurück</button>
       </div>
+      <div class="meta" id="metaText">Modus: 2 Spieler (lokal)</div>
     </div>
 
     <div class="game-area">
@@ -2150,6 +2151,8 @@
   </script>
 </body>
 </html>
+
+
 
 
 
