@@ -19,7 +19,7 @@
       --text: #2c2b29;
       --muted: #6a6761;
       --accent: #a07a2a;
-      --board-size: min(62vw, 56vh, 460px);
+      --board-size: min(56vw, 50vh, 400px);
       --frame-side: 24px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -36,7 +36,7 @@
       overflow-x: hidden;
     }
     .app {
-      width: min(100%, calc(var(--board-size) + (var(--frame-side) * 2)));
+      width: min(100%, 520px);
       max-width: 100%;
       display: flex;
       flex-direction: column;
@@ -150,6 +150,8 @@
     .status .gardez { color: #a06a00; }
     .status .draw { color: #3a6ea5; }
     .meta { color: var(--muted); font-size: 13px; }
+    .statusbar-right { display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:flex-end; }
+    .undo-btn { padding: 6px 10px; font-size: 13px; white-space: nowrap; }
 
     .game-area {
       display: flex;
@@ -528,7 +530,10 @@
 
     <div class="statusbar">
       <div class="status" id="statusText">Weiß ist am Zug.</div>
-      <div class="meta" id="metaText">Modus: 2 Spieler (lokal)</div>
+      <div class="statusbar-right">
+        <div class="meta" id="metaText">Modus: 2 Spieler (lokal)</div>
+        <button id="undoBtn" class="undo-btn" type="button" title="Letzten Zug zurücknehmen">↶ Zurück</button>
+      </div>
     </div>
 
     <div class="game-area">
@@ -634,6 +639,7 @@
     let lastSeenMoveNo = -1;
     let gameId = null;
     let syncError = "";
+    let history = [];
 
     const boardEl = document.getElementById("board");
     const filesTopEl = document.getElementById("filesTop");
@@ -649,6 +655,7 @@
     const helpBtn = document.getElementById("helpBtn");
     const helpModal = document.getElementById("helpModal");
     const helpCloseBtn = document.getElementById("helpCloseBtn");
+    const undoBtn = document.getElementById("undoBtn");
     const gameEndEl = document.getElementById("gameEnd");
     const gameEndTitle = document.getElementById("gameEndTitle");
     const gameEndText = document.getElementById("gameEndText");
@@ -722,10 +729,12 @@
         selected = null;
         legalMoves = [];
         syncError = "";
+        history = [];
         render();
         // Sound for remote/applied moves (not initial load)
         const isNewMove = prevGameId === gameId && remoteMoveNo > prevMoveNo && prevMoveNo >= 0;
         if (isNewMove) {
+          history = []; // remote state diverged from local undo history
           const capNow = (state.capturedByWhite || []).length + (state.capturedByBlack || []).length;
           const capPrev = prevCapW + prevCapB;
           if (capNow > capPrev) {
@@ -855,6 +864,44 @@
       noiseBurst(0.12, 0.06);
       tone(520, 0.18, "sawtooth", 0.05, 180);
       setTimeout(() => tone(320, 0.16, "square", 0.035, 120), 60);
+    }
+
+    function snapshotState() {
+      return {
+        board: cloneBoard(state.board),
+        turn: state.turn,
+        castling: Object.assign({}, state.castling),
+        enPassant: state.enPassant ? { r: state.enPassant.r, c: state.enPassant.c } : null,
+        halfmove: state.halfmove,
+        fullmove: state.fullmove,
+        capturedByWhite: state.capturedByWhite.map(p => ({ t: p.t, c: p.c })),
+        capturedByBlack: state.capturedByBlack.map(p => ({ t: p.t, c: p.c })),
+        lastMove: lastMove ? Object.assign({}, lastMove) : null,
+        gameOver: gameOver,
+        lastSeenMoveNo: lastSeenMoveNo,
+        gameId: gameId
+      };
+    }
+
+    function restoreSnapshot(s) {
+      if (!s) return;
+      state.board = cloneBoard(s.board);
+      state.turn = s.turn;
+      state.castling = Object.assign({}, s.castling);
+      state.enPassant = s.enPassant ? { r: s.enPassant.r, c: s.enPassant.c } : null;
+      state.halfmove = s.halfmove;
+      state.fullmove = s.fullmove;
+      state.capturedByWhite = s.capturedByWhite.map(p => ({ t: p.t, c: p.c }));
+      state.capturedByBlack = s.capturedByBlack.map(p => ({ t: p.t, c: p.c }));
+      lastMove = s.lastMove ? Object.assign({}, s.lastMove) : null;
+      gameOver = s.gameOver;
+      selected = null;
+      legalMoves = [];
+      pendingPromotion = null;
+      aiThinking = false;
+      hidePromotion();
+      hideGameEnd();
+      render();
     }
 
     function cloneBoard(board) {
@@ -1913,6 +1960,7 @@
     }
     helpBtn.addEventListener("click", openHelp);
     helpCloseBtn.addEventListener("click", closeHelp);
+    undoBtn.addEventListener("click", undoLastMove);
     helpModal.addEventListener("click", function (e) {
       if (e.target === helpModal) closeHelp();
     });
@@ -1923,6 +1971,37 @@
         // don't close; promotion is mandatory
       }
     });
+
+    function undoLastMove() {
+      if (aiThinking || pendingPromotion) return;
+      if (history.length === 0) return;
+
+      let steps = 1;
+      if (mode === "1p" && !isTableMode()) {
+        // undo player+AI pair when possible
+        if (history.length >= 2) steps = 2;
+        else steps = 1;
+      }
+
+      let snap = null;
+      for (let i = 0; i < steps && history.length > 0; i++) {
+        snap = history.pop();
+      }
+      if (!snap) return;
+      restoreSnapshot(snap);
+
+      if (isTableMode()) {
+        // publish restored state as a new move
+        lastSeenMoveNo = (typeof lastSeenMoveNo === "number" ? lastSeenMoveNo : 0) + 1;
+        gameId = snap.gameId || gameId;
+        postState();
+      }
+
+      // If in 1p mode and it's now AI's turn, let AI move
+      if (!gameOver && mode === "1p" && state.turn !== playerColor) {
+        scheduleAiMove();
+      }
+    }
 
     // --- Game end + fireworks ---
     let fireworksRAF = null;
@@ -2071,6 +2150,18 @@
   </script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
